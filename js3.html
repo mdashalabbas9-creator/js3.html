@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Player Tic Tac Toe</title>
+
+<style>
+
+/* Reset */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#1f2937;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+/* Game Container */
+.container{
+    width:100%;
+    max-width:420px;
+    padding:20px;
+    text-align:center;
+}
+
+/* Title */
+h1{
+    color:white;
+    margin-bottom:20px;
+}
+
+/* Status Text */
+#status{
+    color:#ffd54f;
+    font-size:22px;
+    margin-bottom:20px;
+}
+
+/* Board */
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+}
+
+/* Cell */
+.cell{
+    background:white;
+    height:110px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:60px;
+    cursor:pointer;
+    border-radius:10px;
+    transition:.3s;
+}
+
+.cell:hover{
+    background:#ddd;
+}
+
+/* Restart Button */
+button{
+    margin-top:20px;
+    padding:12px 30px;
+    font-size:18px;
+    border:none;
+    border-radius:8px;
+    background:#2196f3;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1976d2;
+}
+
+/* Mobile */
+@media(max-width:500px){
+
+.cell{
+    height:90px;
+    font-size:50px;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Tic Tac Toe</h1>
+
+<div id="status">
+Player X's Turn
+</div>
+
+<div class="board">
+
+<div class="cell"></div>
+<div class="cell"></div>
+<div class="cell"></div>
+
+<div class="cell"></div>
+<div class="cell"></div>
+<div class="cell"></div>
+
+<div class="cell"></div>
+<div class="cell"></div>
+<div class="cell"></div>
+
+</div>
+
+<button onclick="restartGame()">
+Restart Game
+</button>
+
+</div>
+
+<script>
+
+/*************************************************
+    TWO PLAYER TIC TAC TOE
+**************************************************/
+
+// Get all board cells
+const cells=document.querySelectorAll(".cell");
+
+// Status text
+const statusText=document.getElementById("status");
+
+// Current player
+let currentPlayer="X";
+
+// Game active?
+let gameRunning=true;
+
+// Game board array
+let board=[
+"","","",
+"","","",
+"","",""
+];
+
+// Winning combinations
+const wins=[
+[0,1,2],
+[3,4,5],
+[6,7,8],
+[0,3,6],
+[1,4,7],
+[2,5,8],
+[0,4,8],
+[2,4,6]
+];
+
+// Add click event to every cell
+cells.forEach((cell,index)=>{
+
+cell.addEventListener("click",()=>cellClicked(cell,index));
+
+});
+
+// Cell Click
+function cellClicked(cell,index){
+
+// Ignore if occupied
+if(board[index]!=="" || !gameRunning)
+return;
+
+// Put current player's symbol
+board[index]=currentPlayer;
+
+cell.textContent=currentPlayer;
+
+// Check winner
+checkWinner();
+
+}
+
+// Winner Logic
+function checkWinner(){
+
+let winner=false;
+
+// Check all winning combinations
+for(let combo of wins){
+
+let a=board[combo[0]];
+let b=board[combo[1]];
+let c=board[combo[2]];
+
+if(a==="" || b==="" || c==="")
+continue;
+
+if(a===b && b===c){
+
+winner=true;
+
+// Highlight winner
+cells[combo[0]].style.background="#90ee90";
+cells[combo[1]].style.background="#90ee90";
+cells[combo[2]].style.background="#90ee90";
+
+break;
+
+}
+
+}
+
+if(winner){
+
+statusText.innerHTML=
+"🎉 Player "+currentPlayer+" Wins!";
+
+gameRunning=false;
+
+return;
+
+}
+
+// Draw
+if(!board.includes("")){
+
+statusText.innerHTML="🤝 It's a Draw!";
+
+gameRunning=false;
+
+return;
+
+}
+
+// Change turn
+currentPlayer=currentPlayer==="X"?"O":"X";
+
+statusText.innerHTML=
+"Player "+currentPlayer+"'s Turn";
+
+}
+
+// Restart Game
+function restartGame(){
+
+board=[
+"","","",
+"","","",
+"","",""
+];
+
+currentPlayer="X";
+
+gameRunning=true;
+
+statusText.innerHTML="Player X's Turn";
+
+cells.forEach(cell=>{
+
+cell.textContent="";
+cell.style.background="white";
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
